@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Simple Calculator</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 100vh;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			font-family: Arial, sans-serif;
+		}
+
+		.calculator {
+			background: white;
+			border-radius: 10px;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+			padding: 20px;
+			width: 320px;
+		}
+
+		.calculator h2 {
+			text-align: center;
+			margin-bottom: 20px;
+			color: #333;
+		}
+
+		.display {
+			background: #333;
+			color: #fff;
+			font-size: 32px;
+			padding: 20px;
+			border-radius: 5px;
+			text-align: right;
+			margin-bottom: 20px;
+			min-height: 50px;
+			overflow: hidden;
+			word-wrap: break-word;
+			word-break: break-all;
+		}
+
+		.buttons {
+			display: grid;
+			grid-template-columns: repeat(4, 1fr);
+			gap: 10px;
+		}
+
+		button {
+			padding: 20px;
+			font-size: 18px;
+			border: none;
+			border-radius: 5px;
+			cursor: pointer;
+			background: #f0f0f0;
+			color: #333;
+			font-weight: bold;
+			transition: background 0.3s;
+		}
+
+		button:hover {
+			background: #e0e0e0;
+		}
+
+		button:active {
+			transform: scale(0.95);
+		}
+
+		.operator {
+			background: #667eea;
+			color: white;
+		}
+
+		.operator:hover {
+			background: #5568d3;
+		}
+
+		.equals {
+			background: #48bb78;
+			color: white;
+			grid-column: span 2;
+		}
+
+		.equals:hover {
+			background: #38a169;
+		}
+
+		.clear {
+			background: #f56565;
+			color: white;
+			grid-column: span 2;
+		}
+
+		.clear:hover {
+			background: #e53e3e;
+		}
+
+		.delete {
+			background: #ed8936;
+			color: white;
+		}
+
+		.delete:hover {
+			background: #dd6b20;
+		}
+	</style>
+</head>
+<body>
+	<div class="calculator">
+		<h2>Calculator</h2>
+		<div class="display" id="display">0</div>
+		<div class="buttons">
+			<button class="clear" onclick="clearDisplay()">AC</button>
+			<button class="delete" onclick="deleteLast()">DEL</button>
+			<button class="operator" onclick="appendOperator('/')">÷</button>
+			
+			<button onclick="appendNumber('7')">7</button>
+			<button onclick="appendNumber('8')">8</button>
+			<button onclick="appendNumber('9')">9</button>
+			<button class="operator" onclick="appendOperator('*')">×</button>
+			
+			<button onclick="appendNumber('4')">4</button>
+			<button onclick="appendNumber('5')">5</button>
+			<button onclick="appendNumber('6')">6</button>
+			<button class="operator" onclick="appendOperator('-')">-</button>
+			
+			<button onclick="appendNumber('1')">1</button>
+			<button onclick="appendNumber('2')">2</button>
+			<button onclick="appendNumber('3')">3</button>
+			<button class="operator" onclick="appendOperator('+')">+</button>
+			
+			<button onclick="appendNumber('0')">0</button>
+			<button onclick="appendNumber('.')">.</button>
+			<button class="equals" onclick="calculate()">=</button>
+		</div>
+	</div>
+
+	<script>
+	
+		let display = document.getElementById('display');
+		let expression = '';
+
+		function appendNumber(num) {
+			// Prevent multiple decimal points
+		
+			if (num === '.' && expression.includes('.')) {
+				return;
+			}
+			expression += num;
+			updateDisplay();
+		}
+
+		function appendOperator(operator) {
+			// Prevent operator at the beginning
+			if (expression === '') {
+				return;
+			}
+			// Prevent multiple operators in a row
+			if (expression.endsWith('+') || expression.endsWith('-') || 
+			    expression.endsWith('*') || expression.endsWith('/')) {
+				return;
+			}
+			expression += operator;
+			updateDisplay();
+		}
+
+		function clearDisplay() {
+			expression = '';
+			display.textContent = '0';
+		}
+
+		function deleteLast() {
+			expression = expression.slice(0, -1);
+			updateDisplay();
+		}
+
+		function calculate() {
+			if (expression === '') {
+				return;
+			}
+			try {
+				// Evaluate the expression and round to avoid floating point errors
+				let result = eval(expression);
+				result = Math.round(result * 100000000) / 100000000;
+				expression = result.toString();
+				updateDisplay();
+			} catch (error) {
+				display.textContent = 'Error';
+				expression = '';
+			}
+		}
+
+		function updateDisplay() {
+			if (expression === '') {
+				display.textContent = '0';
+			} else {
+				display.textContent = expression;
+			}
+		}
+
+		// Allow keyboard input
+		document.addEventListener('keydown', function(event) {
+			const key = event.key;
+			if (key >= '0' && key <= '9') {
+				appendNumber(key);
+			} else if (key === '.') {
+				appendNumber('.');
+			} else if (key === '+' || key === '-' || key === '*' || key === '/') {
+				appendOperator(key);
+			} else if (key === 'Enter' || key === '=') {
+				calculate();
+			} else if (key === 'Backspace') {
+				deleteLast();
+			} else if (key === 'Escape') {
+				clearDisplay();
+			}
+		});
+	</script>
+</body>
+</html>
